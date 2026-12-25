@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 # install.ps1 — Install AI skills from github.com/shmmsra/ai-skills
 #
 # Usage (piped):
@@ -177,19 +177,20 @@ Write-Heading "Install scope"
 Write-Host "  1.  Project  — installs into the current working directory"
 Write-Host "  2.  User     — installs globally (~\.claude, ~\.copilot, ~\.gemini, ~\.windsurfrules)"
 Write-Host ""
-Write-Dim "Note: user-level is supported by Claude Code, GitHub Copilot, Gemini CLI, and Windsurf."
+Write-Dim "Note: user-level is supported by Claude Code, GitHub Copilot, Gemini CLI, Antigravity, and Windsurf."
 Write-Dim "      Other agents fall back to project-level automatically."
 Write-Host ""
 $scopeInput = Read-Host "  Scope [1/2, default 1]"
 $Scope = if ($scopeInput -eq '2') { 'user' } else { 'project' }
 
 # ── 3. Agent selection ────────────────────────────────────────────────
-$AgentKeys   = @('claude-code','cursor','copilot','gemini','windsurf','aider')
+$AgentKeys   = @('claude-code','cursor','copilot','gemini','antigravity','windsurf','aider')
 $AgentLabels = @(
     'Claude Code     ->  .claude\skills\<name>\'
     'Cursor          ->  .cursor\rules\<name>.mdc'
     'GitHub Copilot  ->  .github\skills\<name>\'
-    'Gemini CLI      ->  GEMINI.md'
+    'Gemini CLI      ->  .gemini\skills\<name>\'
+    'Antigravity     ->  .agents\skills\<name>\'
     'Windsurf        ->  .windsurfrules'
     'Aider           ->  CONVENTIONS.md'
 )
@@ -216,8 +217,14 @@ foreach ($skill in $ChosenSkills) {
                 $found = Test-Path $d
             }
             'gemini' {
-                $f = if ($Scope -eq 'user') { "$HOME\.gemini\GEMINI.md" } else { "GEMINI.md" }
-                $found = (Test-Path $f) -and ((Get-Content $f -Raw) -match "<!-- skill:$([regex]::Escape($skill)) -->")
+                $d = if ($Scope -eq 'user') { "$HOME\.gemini\skills\$skill" } `
+                     else { ".gemini\skills\$skill" }
+                $found = Test-Path $d
+            }
+            'antigravity' {
+                $d = if ($Scope -eq 'user') { "$HOME\.gemini\config\skills\$skill" } `
+                     else { ".agents\skills\$skill" }
+                $found = Test-Path $d
             }
             'windsurf' {
                 $f = if ($Scope -eq 'user') { "$HOME\.windsurfrules" } else { ".windsurfrules" }
@@ -255,17 +262,20 @@ if ($confirm -match '^[nN]') { Write-Log "Aborted."; exit 0 }
 # Install functions
 # ────────────────────────────────────────────────────────────────────
 
-function Install-ClaudeCode {
-    param([string]$Skill)
-    $dest = if ($Scope -eq 'user') { "$HOME\.claude\skills\$Skill" } `
-            else { ".claude\skills\$Skill" }
+function Install-SkillDir {
+    param(
+        [string]$Label,
+        [string]$Skill,
+        [string]$Dest,
+        [string]$AttrPattern = ""
+    )
 
-    if ((Test-Path $dest) -and -not $UpdateMode) {
+    if ((Test-Path $Dest) -and -not $UpdateMode) {
         $srcVer  = if (Test-Path "$WorkDir\repo\$Skill\VERSION") {
                        (Get-Content "$WorkDir\repo\$Skill\VERSION" -Raw).Trim()
                    } else { "" }
-        $destVer = if (Test-Path "$dest\VERSION") {
-                       (Get-Content "$dest\VERSION" -Raw).Trim()
+        $destVer = if (Test-Path "$Dest\VERSION") {
+                       (Get-Content "$Dest\VERSION" -Raw).Trim()
                    } else { "" }
         if ($srcVer -ne "" -and $srcVer -eq $destVer) {
             Write-Ok "    $Skill v$srcVer already installed — skipping  (use -Update to force)"
@@ -275,12 +285,28 @@ function Install-ClaudeCode {
         return
     }
 
-    New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    Copy-Item -Path "$WorkDir\repo\$Skill\*" -Destination $dest -Recurse -Force
-    $skillVer = if (Test-Path "$dest\VERSION") { (Get-Content "$dest\VERSION" -Raw).Trim() } else { "unknown" }
-    Write-Ok "Claude Code  ->  $dest\  (v$skillVer)"
+    New-Item -ItemType Directory -Path $Dest -Force | Out-Null
+    Copy-Item -Path "$WorkDir\repo\$Skill\*" -Destination $Dest -Recurse -Force
+    $skillVer = if (Test-Path "$Dest\VERSION") { (Get-Content "$Dest\VERSION" -Raw).Trim() } else { "unknown" }
+    Write-Ok "$Label  ->  $Dest\  (v$skillVer)"
 
-    if ($Scope -eq 'project') { Add-GitAttribute ".claude/skills/$Skill/** linguist-vendored" }
+    if ($Scope -eq 'project' -and $AttrPattern -ne "") { Add-GitAttribute $AttrPattern }
+}
+
+function Remove-LegacyGeminiBlock {
+    param([string]$Skill)
+    $legacy = if ($Scope -eq 'user') { "$HOME\.gemini\GEMINI.md" } else { "GEMINI.md" }
+    if ((Test-Path $legacy) -and ((Get-Content $legacy -Raw) -match "<!-- skill:$([regex]::Escape($Skill)) -->")) {
+        Remove-SkillBlock $legacy $Skill
+        Write-Ok "    removed legacy $Skill block from $legacy"
+    }
+}
+
+function Install-ClaudeCode {
+    param([string]$Skill)
+    $dest = if ($Scope -eq 'user') { "$HOME\.claude\skills\$Skill" } `
+            else { ".claude\skills\$Skill" }
+    Install-SkillDir "Claude Code" $Skill $dest ".claude/skills/$Skill/** linguist-vendored"
 }
 
 function Install-Cursor {
@@ -320,40 +346,27 @@ function Install-Copilot {
         Write-Ok "    removed legacy $Skill block from $legacy"
     }
 
-    if ((Test-Path $dest) -and -not $UpdateMode) {
-        $srcVer  = if (Test-Path "$WorkDir\repo\$Skill\VERSION") {
-                       (Get-Content "$WorkDir\repo\$Skill\VERSION" -Raw).Trim()
-                   } else { "" }
-        $destVer = if (Test-Path "$dest\VERSION") {
-                       (Get-Content "$dest\VERSION" -Raw).Trim()
-                   } else { "" }
-        if ($srcVer -ne "" -and $srcVer -eq $destVer) {
-            Write-Ok "    $Skill v$srcVer already installed — skipping  (use -Update to force)"
-        } else {
-            Write-Warn "    Already present — skipping  (use -Update to overwrite)"
-        }
-        return
-    }
-
-    New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    Copy-Item -Path "$WorkDir\repo\$Skill\*" -Destination $dest -Recurse -Force
-    $skillVer = if (Test-Path "$dest\VERSION") { (Get-Content "$dest\VERSION" -Raw).Trim() } else { "unknown" }
-    Write-Ok "Copilot      ->  $dest\  (v$skillVer)"
-
-    if ($Scope -eq 'project') { Add-GitAttribute ".github/skills/$Skill/** linguist-vendored" }
+    Install-SkillDir "Copilot    " $Skill $dest ".github/skills/$Skill/** linguist-vendored"
 }
 
 function Install-Gemini {
     param([string]$Skill)
-    $dest = if ($Scope -eq 'user') {
-        New-Item -ItemType Directory -Path "$HOME\.gemini" -Force | Out-Null
-        "$HOME\.gemini\GEMINI.md"
-    } else { "GEMINI.md" }
-    $body    = Get-SkillBody "$WorkDir\repo\$Skill\SKILL.md"
-    $content = "`n<!-- skill:$Skill -->`n$body`n<!-- /skill:$Skill -->"
-    Invoke-GuardedUpsert $dest $Skill $content
-    $skillVer = if (Test-Path "$WorkDir\repo\$Skill\VERSION") { (Get-Content "$WorkDir\repo\$Skill\VERSION" -Raw).Trim() } else { "unknown" }
-    Write-Ok "Gemini       ->  $dest  (v$skillVer)"
+    $dest = if ($Scope -eq 'user') { "$HOME\.gemini\skills\$Skill" } `
+            else { ".gemini\skills\$Skill" }
+
+    # Older installer versions inlined the skill into GEMINI.md,
+    # which Gemini CLI and Antigravity treat as always-on rules, not a skill.
+    Remove-LegacyGeminiBlock $Skill
+    Install-SkillDir "Gemini CLI " $Skill $dest ".gemini/skills/$Skill/** linguist-vendored"
+}
+
+function Install-Antigravity {
+    param([string]$Skill)
+    $dest = if ($Scope -eq 'user') { "$HOME\.gemini\config\skills\$Skill" } `
+            else { ".agents\skills\$Skill" }
+
+    Remove-LegacyGeminiBlock $Skill
+    Install-SkillDir "Antigravity" $Skill $dest ".agents/skills/$Skill/** linguist-vendored"
 }
 
 function Install-Windsurf {
@@ -391,9 +404,10 @@ foreach ($skill in $ChosenSkills) {
         switch ($agent) {
             'claude-code' { Install-ClaudeCode $skill }
             'cursor'      { Install-Cursor     $skill }
-            'copilot'     { Install-Copilot    $skill }
-            'gemini'      { Install-Gemini     $skill }
-            'windsurf'    { Install-Windsurf   $skill }
+            'copilot'     { Install-Copilot     $skill }
+            'gemini'      { Install-Gemini      $skill }
+            'antigravity' { Install-Antigravity $skill }
+            'windsurf'    { Install-Windsurf    $skill }
             'aider'       { Install-Aider      $skill }
         }
     }

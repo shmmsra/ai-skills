@@ -8,3 +8,4 @@ tmp/
 *.swo
 .claude/settings.local.json
 mcp-server.log
+._*

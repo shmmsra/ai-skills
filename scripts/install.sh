@@ -173,7 +173,7 @@ for _idx in "${REPLY_INDICES[@]}"; do CHOSEN_SKILLS+=("${ALL_SKILLS[$_idx]}"); d
 heading "Install scope"
 printf "  1.  Project  — installs into the current working directory\n"
 printf "  2.  User     — installs globally (~/.claude, ~/.copilot, ~/.gemini, ~/.windsurfrules)\n\n"
-dim "  Note: user-level is supported by Claude Code, GitHub Copilot, Gemini CLI, and Windsurf."
+dim "  Note: user-level is supported by Claude Code, GitHub Copilot, Gemini CLI, Antigravity, and Windsurf."
 dim "        Other agents fall back to project-level automatically."
 printf "\n"
 read -rp "  Scope [1/2, default 1]: " SCOPE_INPUT < /dev/tty
@@ -181,12 +181,13 @@ SCOPE="project"
 [ "$SCOPE_INPUT" = "2" ] && SCOPE="user"
 
 # ── 3. Agent selection ────────────────────────────────────────────────
-AGENT_KEYS=(claude-code cursor copilot gemini windsurf aider)
+AGENT_KEYS=(claude-code cursor copilot gemini antigravity windsurf aider)
 AGENT_LABELS=(
   "Claude Code     →  .claude/skills/<name>/"
   "Cursor          →  .cursor/rules/<name>.mdc"
   "GitHub Copilot  →  .github/skills/<name>/"
-  "Gemini CLI      →  GEMINI.md"
+  "Gemini CLI      →  .gemini/skills/<name>/"
+  "Antigravity     →  .agents/skills/<name>/"
   "Windsurf        →  .windsurfrules"
   "Aider           →  CONVENTIONS.md"
 )
@@ -226,8 +227,17 @@ for _skill in "${CHOSEN_SKILLS[@]}"; do
         fi
         ;;
       gemini)
-        [ "$SCOPE" = "user" ] && _check_file="$HOME/.gemini/GEMINI.md" || _check_file="GEMINI.md"
-        if grep -q "<!-- skill:$_skill -->" "$_check_file" 2>/dev/null; then
+        [ "$SCOPE" = "user" ] && _check_file="$HOME/.gemini/skills/$_skill" \
+                              || _check_file=".gemini/skills/$_skill"
+        if [ -d "$_check_file" ]; then
+          warn "  Existing: $_agent / $_skill"
+          EXISTING_FOUND=1
+        fi
+        ;;
+      antigravity)
+        [ "$SCOPE" = "user" ] && _check_file="$HOME/.gemini/config/skills/$_skill" \
+                              || _check_file=".agents/skills/$_skill"
+        if [ -d "$_check_file" ]; then
           warn "  Existing: $_agent / $_skill"
           EXISTING_FOUND=1
         fi
@@ -269,10 +279,8 @@ case "$CONFIRM" in [nN]*) log "Aborted."; exit 0 ;; esac
 # Install functions
 # ────────────────────────────────────────────────────────────────────
 
-install_claude_code() {
-  local skill="$1" dest
-  [ "$SCOPE" = "user" ] && dest="$HOME/.claude/skills/$skill" \
-                        || dest=".claude/skills/$skill"
+install_skill_dir() {
+  local label="$1" skill="$2" dest="$3" attr_pattern="${4:-}"
 
   if [ -d "$dest" ] && [ "$UPDATE_MODE" -eq 0 ]; then
     local src_ver dest_ver
@@ -289,10 +297,28 @@ install_claude_code() {
   mkdir -p "$dest"
   cp -r "$WORKDIR/repo/$skill/." "$dest/"
   local skill_ver; skill_ver=$(cat "$dest/VERSION" 2>/dev/null || echo "unknown")
-  ok "Claude Code  →  $dest/  (v${skill_ver})"
+  ok "$label  →  $dest/  (v${skill_ver})"
 
+  [ "$SCOPE" = "project" ] && [ -n "$attr_pattern" ] && add_gitattribute "$attr_pattern"
+  return 0
+}
+
+cleanup_legacy_gemini() {
+  local skill="$1"
+  local legacy
+  [ "$SCOPE" = "user" ] && legacy="$HOME/.gemini/GEMINI.md" || legacy="GEMINI.md"
+  if grep -q "<!-- skill:${skill} -->" "$legacy" 2>/dev/null; then
+    remove_skill_block "$legacy" "$skill"
+    ok "    removed legacy $skill block from $legacy"
+  fi
+}
+
+install_claude_code() {
+  local skill="$1" dest
+  [ "$SCOPE" = "user" ] && dest="$HOME/.claude/skills/$skill" \
+                        || dest=".claude/skills/$skill"
   # Suppress language stat noise for vendored skill files (per-skill scope)
-  [ "$SCOPE" = "project" ] && add_gitattribute ".claude/skills/$skill/** linguist-vendored"
+  install_skill_dir "Claude Code" "$skill" "$dest" ".claude/skills/$skill/** linguist-vendored"
 }
 
 install_cursor() {
@@ -334,40 +360,27 @@ install_copilot() {
     ok "    removed legacy $skill block from $legacy"
   fi
 
-  if [ -d "$dest" ] && [ "$UPDATE_MODE" -eq 0 ]; then
-    local src_ver dest_ver
-    src_ver=$(cat "$WORKDIR/repo/$skill/VERSION" 2>/dev/null || echo "")
-    dest_ver=$(cat "$dest/VERSION" 2>/dev/null || echo "")
-    if [ -n "$src_ver" ] && [ "$src_ver" = "$dest_ver" ]; then
-      ok "    $skill v${src_ver} already installed — skipping  (pass --update to force)"
-    else
-      warn "    Already present — skipping  (use --update to overwrite)"
-    fi
-    return 0
-  fi
-
-  mkdir -p "$dest"
-  cp -r "$WORKDIR/repo/$skill/." "$dest/"
-  local skill_ver; skill_ver=$(cat "$dest/VERSION" 2>/dev/null || echo "unknown")
-  ok "Copilot      →  $dest/  (v${skill_ver})"
-
-  [ "$SCOPE" = "project" ] && add_gitattribute ".github/skills/$skill/** linguist-vendored"
-  return 0
+  install_skill_dir "Copilot    " "$skill" "$dest" ".github/skills/$skill/** linguist-vendored"
 }
 
 install_gemini() {
   local skill="$1" dest
-  if [ "$SCOPE" = "user" ]; then
-    dest="$HOME/.gemini/GEMINI.md"; mkdir -p "$HOME/.gemini"
-  else
-    dest="GEMINI.md"
-  fi
-  local body; body=$(skill_body "$WORKDIR/repo/$skill/SKILL.md")
-  guarded_upsert "$dest" "$skill" \
-    "$(printf '\n<!-- skill:%s -->\n%s\n<!-- /skill:%s -->' "$skill" "$body" "$skill")"
-  local _rc=$?
-  local skill_ver; skill_ver=$(cat "$WORKDIR/repo/$skill/VERSION" 2>/dev/null || echo "unknown")
-  [ "$_rc" -eq 0 ] && ok "Gemini       →  $dest  (v${skill_ver})"
+  [ "$SCOPE" = "user" ] && dest="$HOME/.gemini/skills/$skill" \
+                        || dest=".gemini/skills/$skill"
+
+  # Older installer versions inlined the skill into GEMINI.md,
+  # which Gemini CLI and Antigravity treat as always-on rules, not a skill.
+  cleanup_legacy_gemini "$skill"
+  install_skill_dir "Gemini CLI " "$skill" "$dest" ".gemini/skills/$skill/** linguist-vendored"
+}
+
+install_antigravity() {
+  local skill="$1" dest
+  [ "$SCOPE" = "user" ] && dest="$HOME/.gemini/config/skills/$skill" \
+                        || dest=".agents/skills/$skill"
+
+  cleanup_legacy_gemini "$skill"
+  install_skill_dir "Antigravity" "$skill" "$dest" ".agents/skills/$skill/** linguist-vendored"
 }
 
 install_windsurf() {
@@ -407,6 +420,7 @@ for _skill in "${CHOSEN_SKILLS[@]}"; do
       cursor)      install_cursor      "$_skill" ;;
       copilot)     install_copilot     "$_skill" ;;
       gemini)      install_gemini      "$_skill" ;;
+      antigravity) install_antigravity "$_skill" ;;
       windsurf)    install_windsurf    "$_skill" ;;
       aider)       install_aider       "$_skill" ;;
     esac

@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-25 — AISKL-008: install Gemini CLI & Antigravity skills as native skill directories
+
+**What changed**: `scripts/install.sh` and `scripts/install.ps1` now install **Gemini CLI** to `.gemini/skills/<name>/` (project) or `~/.gemini/skills/<name>/` (user) and add a dedicated **Antigravity** target installing to `.agents/skills/<name>/` (project) or `~/.gemini/config/skills/<name>/` (user). Both targets share a common directory-install helper with `claude-code` and `copilot` (`VERSION`-based skip, `--update` overwrite, full directory copy, project-scope `linguist-vendored`), and automatically remove any legacy `<!-- skill:<name> -->` block from `GEMINI.md` / `~/.gemini/GEMINI.md`. Updated agent menus, `README.md`, `OVERVIEW.md`, `STATUS.md`, `requirements.md`, `issues.md`, and `manual-testing.md`.
+
+**Why**: `GEMINI.md` and `~/.gemini/GEMINI.md` are always-on rule files (`user_global` in Antigravity), not skill registries. Inlining skills there consumed the rules budget on every turn, prevented on-demand skill discovery, and dropped supporting directories (`reference/`, `templates/`) that skills reference via relative paths. Separating Antigravity and Gemini CLI accounts for their different global skill roots (`~/.gemini/config/skills/` vs `~/.gemini/skills/`).
+
+**What was rejected**: Installing user-level skills into `~/.agents/skills/` for both tools (Antigravity's global discovery root is `~/.gemini/config/skills/`); keeping `GEMINI.md` blocks alongside native skill directories (duplicates instructions into always-on rules).
+
+**What's next**: No follow-up; `skills/**` unchanged, so no `dist` republish needed.
+
+---
+
 ## 2026-09-30 — AISKL-007: install Copilot skills as native agent skills
 
 **What changed**: `scripts/install.sh` and `scripts/install.ps1` now install the GitHub Copilot target as a full skill directory — `.github/skills/<name>/` (project scope) or `~/.copilot/skills/<name>/` (user scope) — mirroring the Claude Code install (VERSION-aware skip, `--update` overwrite, per-skill `linguist-vendored`). Any legacy `<!-- skill:<name> -->` block the old installer appended to `.github/copilot-instructions.md` is removed on install. Updated agent-menu labels, scope prompt text, README install table, and OVERVIEW.

@@ -373,4 +373,50 @@ cd /some/other/dir && copilot   # then /skills
 
 ---
 
+## Gemini CLI & Antigravity native skill install (AISKL-008)
+
+### Scenario A — project scope + legacy `GEMINI.md` cleanup
+
+**Test command(s)**:
+```bash
+# In a clean git repo containing a legacy block:
+printf '# rules\n\n<!-- skill:ai-sdlc-bootstrap -->\nold\n<!-- /skill:ai-sdlc-bootstrap -->\n' > GEMINI.md
+bash /path/to/ai-skills/scripts/install.sh
+# select: ai-sdlc-bootstrap, scope 1 (project), agents: Gemini CLI (4) and/or Antigravity (5)
+```
+
+**Setup**: Clean git repo with legacy `GEMINI.md` block.
+
+**What to observe**: Installer prints `removed legacy ai-sdlc-bootstrap block from GEMINI.md` and `Gemini CLI  →  .gemini/skills/ai-sdlc-bootstrap/` and/or `Antigravity  →  .agents/skills/ai-sdlc-bootstrap/`.
+
+**Pass criteria**:
+- `.gemini/skills/ai-sdlc-bootstrap/` (for Gemini CLI) and/or `.agents/skills/ai-sdlc-bootstrap/` (for Antigravity) contain `SKILL.md` (with frontmatter), `VERSION`, `reference/`, `templates/`
+- `GEMINI.md` still contains `# rules` but no `skill:ai-sdlc-bootstrap` markers
+- `.gitattributes` has `.gemini/skills/ai-sdlc-bootstrap/** linguist-vendored` and/or `.agents/skills/ai-sdlc-bootstrap/** linguist-vendored`
+- Re-running without `--update` prints `already installed — skipping`
+
+**Fail indicators**: Skill written back into `GEMINI.md`; legacy block still present; user content in `GEMINI.md` lost.
+
+---
+
+### Scenario B — user scope
+
+**Test command(s)**:
+```bash
+bash /path/to/ai-skills/scripts/install.sh
+# select: ai-sdlc-bootstrap, scope 2 (user), agents: Gemini CLI (4) and/or Antigravity (5)
+```
+
+**Setup**: Optionally place a legacy `<!-- skill:ai-sdlc-bootstrap -->` block in `~/.gemini/GEMINI.md`.
+
+**What to observe**: Installer prints `Gemini CLI  →  ~/.gemini/skills/ai-sdlc-bootstrap/` and/or `Antigravity  →  ~/.gemini/config/skills/ai-sdlc-bootstrap/` (and removes any legacy block from `~/.gemini/GEMINI.md`).
+
+**Pass criteria**:
+- `~/.gemini/skills/ai-sdlc-bootstrap/SKILL.md` (Gemini CLI) and/or `~/.gemini/config/skills/ai-sdlc-bootstrap/SKILL.md` (Antigravity) exist with supporting files
+- Antigravity lists the skill in its skills registry rather than loading it as `user_global`
+
+**Fail indicators**: Files written to `~/.gemini/GEMINI.md` or the current project directory instead.
+
+---
+
 *Add new sections below this line as features land. Group by feature area (e.g. install, skill-body, templates).*

@@ -7,7 +7,7 @@
 
 ## What is this project?
 
-**ai-skills** — A collection of reusable AI agent skills for Claude Code, Cursor, GitHub Copilot, Gemini CLI, Windsurf, and Aider.
+**ai-skills** — A collection of reusable AI agent skills for Claude Code, Cursor, GitHub Copilot, Gemini CLI, Antigravity, Windsurf, and Aider.
 
 **Owner**: Shivam Mishra
 **AI-first SDLC**: Designed to be built by humans and multiple AI agents across many sessions. Every significant decision and status change is committed to this repo so agents never need manual context transfer.

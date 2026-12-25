@@ -2,7 +2,7 @@
 
 [![Publish dist](https://github.com/shmmsra/ai-skills/actions/workflows/publish-dist.yml/badge.svg?branch=main)](https://github.com/shmmsra/ai-skills/actions/workflows/publish-dist.yml)
 
-A collection of reusable AI agent skills. Install them into any repo in seconds, for Claude Code, Cursor, GitHub Copilot, Gemini CLI, Windsurf, or Aider.
+A collection of reusable AI agent skills. Install them into any repo in seconds, for Claude Code, Cursor, GitHub Copilot, Gemini CLI, Antigravity, Windsurf, or Aider.
 
 ## Quick install
 
@@ -43,13 +43,16 @@ The scripts also auto-detect if the target folder is a git repo and add per-skil
 | Claude Code | `.claude/skills/<name>/` | `~/.claude/skills/<name>/` |
 | Cursor | `.cursor/rules/<name>.mdc` | *(falls back to project)* |
 | GitHub Copilot | `.github/skills/<name>/` | `~/.copilot/skills/<name>/` |
-| Gemini CLI | `GEMINI.md` | `~/.gemini/GEMINI.md` |
+| Gemini CLI | `.gemini/skills/<name>/` | `~/.gemini/skills/<name>/` |
+| Antigravity | `.agents/skills/<name>/` | `~/.gemini/config/skills/<name>/` |
 | Windsurf | `.windsurfrules` | `~/.windsurfrules` |
 | Aider | `CONVENTIONS.md` | *(falls back to project)* |
 
-> **Claude Code** and **GitHub Copilot** get the full skill directory (SKILL.md + all supporting files) as a native agent skill, invokable as `/<name>`. All other agents receive only the skill body, formatted for their instruction-file convention; supporting files such as `templates/` and `reference/` are not copied for them.
+> **Claude Code**, **GitHub Copilot**, **Gemini CLI**, and **Antigravity** get the full skill directory (SKILL.md + all supporting files) as a native agent skill, invokable as `/<name>` or on demand. All other agents receive only the skill body, formatted for their instruction-file convention; supporting files such as `templates/` and `reference/` are not copied for them.
 >
 > **Copilot note**: Copilot CLI does *not* read `~/.claude/skills/` — user-level skills must live in `~/.copilot/skills/` (or `~/.agents/skills/`). Older installer versions appended skills to `.github/copilot-instructions.md`; re-running the installer for Copilot removes that legacy block automatically.
+>
+> **Gemini CLI & Antigravity note**: `GEMINI.md` and `~/.gemini/GEMINI.md` are always-on rules files, not skills. Older installer versions appended skills there; re-running the installer for Gemini CLI or Antigravity removes that legacy block automatically.
 
 ---
 
