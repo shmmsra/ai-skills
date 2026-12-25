@@ -131,7 +131,7 @@ A feature or fix is **not done** until these files are updated in the same commi
 1. **`docs/agents/STATUS.md`** — update phase table, test counts, "What's next" if anything changed.
 2. **`docs/CHANGELOG.md`** — add an entry: what changed, why, what was rejected, what's next.
 3. **`docs/requirements.md`** — tick completed items, add new planned items.
-4. **`docs/issues.md`** — mark the issue `DONE`, add a row to the **Recently closed** table with the commit hash. Use `pending` as the placeholder before committing; immediately after the commit lands, update the row with the real short hash (`git log --oneline -1`). Never leave `pending` in the table.
+4. **`docs/issues.md`** — mark the issue `DONE` and move it to the **Recently closed** table with status `DONE`.
 5. **`docs/manual-testing.md`** — add test steps for every new feature, CLI flag, UI element, or API route introduced.
 6. **`docs/decisions/`** — if an architectural decision was made, create an ADR.
 

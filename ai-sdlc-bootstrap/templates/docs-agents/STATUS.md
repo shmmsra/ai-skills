@@ -30,9 +30,9 @@ The next logical work, in priority order. Update at the end of every session.
 
 ## Recently closed
 
-| Date | Ticket | Summary | Commit |
+| Date | Ticket | Summary | Status |
 |------|--------|---------|--------|
-| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | pending |
+| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | DONE |
 
 ---
 

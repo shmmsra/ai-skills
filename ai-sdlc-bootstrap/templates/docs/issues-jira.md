@@ -82,9 +82,9 @@ JIRA is the source of truth. This file mirrors only:
 
 ### Recently closed
 
-| Date | Key | Title | Commit |
+| Date | Key | Title | Status |
 |------|-----|-------|--------|
-| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | pending |
+| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | DONE |
 
 ---
 

@@ -87,6 +87,6 @@ This file does **not** duplicate ticket content (that lives on GitHub). Instead,
 
 ### Recently closed
 
-| Date | Issue | Title | Commit |
+| Date | Issue | Title | Status |
 |------|-------|-------|--------|
-| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | pending |
+| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | DONE |
