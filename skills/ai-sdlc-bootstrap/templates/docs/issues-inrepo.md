@@ -22,7 +22,7 @@
 | `OPEN` | Ready to work on, not yet started |
 | `IN PROGRESS` | Actively being worked on — note session date |
 | `BLOCKED` | Cannot proceed — reason and blocker recorded |
-| `DONE` | Complete and committed — note commit hash |
+| `DONE` | Complete and committed |
 | `REJECTED` | Will not implement — reason recorded |
 
 ## Priority legend
@@ -62,8 +62,8 @@ Tickets use the prefix `{{TICKET_PREFIX}}-NNN`, numbered sequentially (e.g. `{{T
 
 ## Recently closed
 
-| Date | Ticket | Title | Commit |
+| Date | Ticket | Title | Status |
 |------|--------|-------|--------|
-| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | pending |
+| {{TODAY}} | — | ai-sdlc-bootstrap scaffold | DONE |
 
-*When a ticket is closed: move it to this table, set the commit hash, and remove it from the Open section. Keep the last ~20 closures here; archive older ones to `docs/CHANGELOG.md`.*
+*When a ticket is closed: move it to this table, set status to `DONE`, and remove it from the Open section. Keep the last ~20 closures here; archive older ones to `docs/CHANGELOG.md`.*

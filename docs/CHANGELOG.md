@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-25 — AISKL-009: replace commit-hash tracking in STATUS/issues with status tracking
+
+**What changed**: Updated `skills/ai-sdlc-bootstrap/templates/` (`docs-agents/STATUS.md`, `docs/issues-inrepo.md`, `docs/issues-github.md`, `docs/issues-jira.md`, `CONTRIBUTING.md`), bumped `skills/ai-sdlc-bootstrap/VERSION` (`2.0.12` → `2.0.13`), and updated this repo's `docs/agents/STATUS.md`, `docs/issues.md`, and `CONTRIBUTING.md` so **Recently closed** tables track `Status` (e.g., `DONE`, `REJECTED`) instead of commit hashes or `pending` placeholders.
+
+**Why**: Recording commit hashes in `STATUS.md` and `issues.md` creates merge conflicts and extra post-commit maintenance churn across repositories.
+
+**What was rejected**: Removing git commit-message ticket references or the opt-in `docs/commit-log.md` attribution option.
+
+**What's next**: No follow-up.
+
+---
+
 ## 2026-12-25 — AISKL-008: install Gemini CLI & Antigravity skills as native skill directories
 
 **What changed**: `scripts/install.sh` and `scripts/install.ps1` now install **Gemini CLI** to `.gemini/skills/<name>/` (project) or `~/.gemini/skills/<name>/` (user) and add a dedicated **Antigravity** target installing to `.agents/skills/<name>/` (project) or `~/.gemini/config/skills/<name>/` (user). Both targets share a common directory-install helper with `claude-code` and `copilot` (`VERSION`-based skip, `--update` overwrite, full directory copy, project-scope `linguist-vendored`), and automatically remove any legacy `<!-- skill:<name> -->` block from `GEMINI.md` / `~/.gemini/GEMINI.md`. Updated agent menus, `README.md`, `OVERVIEW.md`, `STATUS.md`, `requirements.md`, `issues.md`, and `manual-testing.md`.

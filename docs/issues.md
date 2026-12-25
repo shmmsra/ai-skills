@@ -22,7 +22,7 @@
 | `OPEN` | Ready to work on, not yet started |
 | `IN PROGRESS` | Actively being worked on — note session date |
 | `BLOCKED` | Cannot proceed — reason and blocker recorded |
-| `DONE` | Complete and committed — note commit hash |
+| `DONE` | Complete and committed |
 | `REJECTED` | Will not implement — reason recorded |
 
 ## Priority legend
@@ -54,15 +54,16 @@ Tickets use the prefix `AISKL-NNN`, numbered sequentially (e.g. `AISKL-001`, `AI
 
 ## Recently closed
 
-| Date | Ticket | Title | Commit |
+| Date | Ticket | Title | Status |
 |------|--------|-------|--------|
-| 2026-12-25 | AISKL-008 | Install Gemini CLI & Antigravity skills as native skill dirs and auto-remove legacy `GEMINI.md` blocks | pending |
-| 2026-09-30 | AISKL-007 | Install Copilot skills as native skills (`.github/skills/`, `~/.copilot/skills/`) instead of `copilot-instructions.md` | pending |
-| 2026-08-22 | AISKL-005 | Add vocal-ai skill (TTS generation + model/binary setup-update) | pending |
-| 2026-05-26 | AISKL-004 | Scope linguist-vendored per-skill (Claude + Cursor) | f5c6ba2 |
-| 2026-05-26 | AISKL-003 | Add per-skill VERSION file + README; install no-op when version matches | 6ad9563 |
-| 2026-05-26 | AISKL-002 | Move skills to skills/ + skills-dist CI branch | 24bda6c |
+| 2026-12-25 | AISKL-009 | Replace commit-hash tracking in STATUS/issues templates and repo docs with status tracking | DONE |
+| 2026-12-25 | AISKL-008 | Install Gemini CLI & Antigravity skills as native skill dirs and auto-remove legacy `GEMINI.md` blocks | DONE |
+| 2026-09-30 | AISKL-007 | Install Copilot skills as native skills (`.github/skills/`, `~/.copilot/skills/`) instead of `copilot-instructions.md` | DONE |
+| 2026-08-22 | AISKL-005 | Add vocal-ai skill (TTS generation + model/binary setup-update) | DONE |
+| 2026-05-26 | AISKL-004 | Scope linguist-vendored per-skill (Claude + Cursor) | DONE |
+| 2026-05-26 | AISKL-003 | Add per-skill VERSION file + README; install no-op when version matches | DONE |
+| 2026-05-26 | AISKL-002 | Move skills to skills/ + skills-dist CI branch | DONE |
 | 2026-05-26 | AISKL-001 | Scaffold placeholder — superseded by AISKL-002 and AISKL-003 | REJECTED |
-| 2026-05-26 | — | ai-sdlc-bootstrap scaffold | 8cd82a8 |
+| 2026-05-26 | — | ai-sdlc-bootstrap scaffold | DONE |
 
-*When a ticket is closed: move it to this table, set the commit hash, and remove it from the Open section. Keep the last ~20 closures here; archive older ones to `docs/CHANGELOG.md`.*
+*When a ticket is closed: move it to this table, set status to `DONE`, and remove it from the Open section. Keep the last ~20 closures here; archive older ones to `docs/CHANGELOG.md`.*
